@@ -1,102 +1,133 @@
-import Image from "next/image";
+import { BuildLogDrawer } from "@/components/BuildLogDrawer";
+import { buildLogs } from "@/content/build-logs";
+import { before, experience, profile } from "@/content/profile";
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
+      {children}
+    </h2>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
+    <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
+      <header>
+        <p className="font-mono text-sm text-muted">
+          {profile.role} · {profile.location}
+        </p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+          {profile.name}
+        </h1>
+        <p className="mt-6 text-xl leading-8">{profile.headline}</p>
+        <p className="mt-4 leading-7 text-muted">{profile.summary}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <BuildLogDrawer
+            log={buildLogs["jordan-dot-com"]}
+            label="See how this site was built"
+          />
           <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={profile.links.github}
+            className="text-sm font-medium underline underline-offset-4"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
+            GitHub
           </a>
           <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={profile.links.linkedin}
+            className="text-sm font-medium underline underline-offset-4"
           >
-            Read our docs
+            LinkedIn
           </a>
         </div>
+      </header>
+
+      <main>
+        <section className="mt-20" aria-labelledby="projects">
+          <SectionHeading>
+            <span id="projects">Built in the open</span>
+          </SectionHeading>
+          <p className="mt-3 leading-7 text-muted">
+            Small projects built with an AI coding agent. Each one ships with
+            its build log: the decisions, the conversation, and what every file
+            does.
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <article className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="font-semibold">This site</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Next.js, TypeScript and Tailwind. The first logged project.
+              </p>
+              <div className="mt-4">
+                <BuildLogDrawer
+                  log={buildLogs["jordan-dot-com"]}
+                  label="Open build log"
+                />
+              </div>
+            </article>
+            <article className="rounded-2xl border border-dashed border-line p-6">
+              <h3 className="font-semibold">First game</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                In progress. Playable here, with its own repository and build
+                log.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="mt-20" aria-labelledby="experience">
+          <SectionHeading>
+            <span id="experience">Experience</span>
+          </SectionHeading>
+          <div className="mt-6 space-y-10">
+            {experience.map((role) => (
+              <article key={role.company}>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h3 className="text-lg font-semibold">{role.company}</h3>
+                  <p className="font-mono text-sm text-muted">{role.dates}</p>
+                </div>
+                <p className="text-sm font-medium">{role.title}</p>
+                <p className="mt-2 leading-7 text-muted">{role.blurb}</p>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 marker:text-muted">
+                  {role.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="mt-8 leading-7 text-muted">{before}</p>
+        </section>
+
+        <section className="mt-20" aria-labelledby="stack">
+          <SectionHeading>
+            <span id="stack">Stack</span>
+          </SectionHeading>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {profile.stack.map((s) => (
+              <li
+                key={s}
+                className="rounded-full border border-line px-3 py-1 font-mono text-xs"
+              >
+                {s}
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="mt-20 border-t border-line pt-8">
+        <p className="leading-7">
+          Looking for a senior individual contributor role, remote or in
+          Dallas–Fort Worth.{" "}
+          <a
+            href={profile.links.linkedin}
+            className="font-medium text-accent underline underline-offset-4"
+          >
+            Message me on LinkedIn
+          </a>
+          .
+        </p>
       </footer>
     </div>
   );
