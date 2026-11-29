@@ -1,0 +1,15 @@
+{
+  "slug": "jordan-dot-com",
+  "name": "This site",
+  "summary": "My portfolio site and the home of the build-log viewer. Each project on it shows how it was built, not just what was built.",
+  "repo": "https://github.com/bjordancodes/jordan-dot-com",
+  "status": "in progress",
+  "tool": "Claude Code",
+  "stack": [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Tailwind CSS"
+  ],
+  "started": "2026-11-28"
+}

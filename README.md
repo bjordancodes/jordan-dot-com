@@ -41,6 +41,7 @@ Then open [http://localhost:3000](http://localhost:3000).
 | `npm run dev` | Start the site locally with live reload |
 | `npm run build` | Build the production version |
 | `npm run lint` | Check the code with ESLint |
+| `npm run buildlog:check` | Validate the build-log data against the format and against git |
 
 ## How it's organised
 
@@ -57,21 +58,25 @@ src/
       world/            Side-scroller design: page, scenery and stylesheet
   components/
     BuildLogDrawer.tsx  The side drawer that shows a build log
+  buildlog/
+    schema.ts           What a build log may contain; types and validation
+    load.ts             Reads and validates the .buildlog folder
   content/
     profile.ts          My details, work history and project copy
-    build-logs.ts       The build log for each project
 scripts/
   buildlog/
     capture.mjs         Saves each session's typed text to a private archive
     capture.sh          Finds Node and runs capture.mjs from a Claude Code hook
+    check.ts            Validates the build log against the format and git
 .buildlog/
   config.json           Opts this repo in to capture
+  *.json                This project's own build log
 ```
 
 Two rules keep it simple:
 
-- **Words live in `src/content`.** Pages only lay them out, so all three
-  designs always say the same thing.
+- **Words live in data files** (`src/content` and `.buildlog`). Pages only lay
+  them out, so all three designs always say the same thing.
 - **Each design owns its look.** A design is one folder with one stylesheet,
   so removing the two that don't win is a matter of deleting two folders.
 
@@ -85,17 +90,37 @@ Motion like this makes some people feel ill, so it is optional: if your device
 is set to reduce motion, or your browser doesn't support these animations, you
 get the same page held still.
 
-## Adding a build log
+## The build-log format
 
-Add an entry to `buildLogs` in `src/content/build-logs.ts` and pass it to the
-drawer:
+Every project keeps its own build log in a `.buildlog/` folder, as five JSON
+files. Keeping it in the project's repo means it travels with the code and is
+reviewed in the same pull requests.
 
-```tsx
-<BuildLogDrawer log={buildLogs["my-project"]} />
+| File | What it holds |
+| --- | --- |
+| `project.json` | What the project is: name, summary, stack, status |
+| `process.json` | How it was built: working practices, phases, decisions, and excerpts of the conversation |
+| `architecture.json` | The parts of the code, what each is for, and how they connect |
+| `tours.json` | Guided walks through specific lines of code, each pinned to a commit |
+| `migrations.json` | Each database change, in order, and why it was made |
+
+Three rules:
+
+- **Every piece of prose says who wrote it:** me, Claude, or Claude checked by
+  me.
+- **Excerpts are labelled.** `verbatim` is quoted from the session as typed;
+  `summary` is condensed.
+- **Tour stops are pinned to a commit**, so later edits can't shift a
+  highlight onto the wrong lines.
+
+The format is defined in [`src/buildlog/schema.ts`](src/buildlog/schema.ts).
+The site validates the files when it builds, so a mistake fails the build
+instead of reaching a page. To check them by hand, including that every
+commit, file and line range they mention exists:
+
+```bash
+npm run buildlog:check
 ```
-
-Entries marked `verbatim` are quoted from the working session as typed.
-Entries marked `summary` are condensed. Nothing goes in unreviewed.
 
 ## How sessions are captured
 

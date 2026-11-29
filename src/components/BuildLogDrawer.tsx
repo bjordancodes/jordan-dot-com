@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { BuildLog } from "@/content/build-logs";
+import type { BuildLog } from "@/buildlog/schema";
 
 const TABS = ["Decisions", "Conversation", "Files"] as const;
 type Tab = (typeof TABS)[number];
+
+const NAMES = { jordan: "Jordan", claude: "Claude", both: "Jordan + Claude" } as const;
 
 /**
  * A button that opens a side drawer showing how a project was built:
@@ -17,6 +19,7 @@ export function BuildLogDrawer({
   log: BuildLog;
   label?: string;
 }) {
+  const { project, process, architecture } = log;
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("Decisions");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -63,9 +66,9 @@ export function BuildLogDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={`Build log: ${log.project}`}
+        aria-label={`Build log: ${project.name}`}
         inert={!open}
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l-[3px] border-ink bg-paper transition-transform duration-300 ease-out ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l-[3px] border-ink bg-paper text-left text-ink transition-transform duration-300 ease-out ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -73,9 +76,9 @@ export function BuildLogDrawer({
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-xs uppercase tracking-wider text-muted">
-                Build log · {log.tool} · {log.date}
+                Build log · {project.tool} · started {project.started}
               </p>
-              <h2 className="mt-1 font-display text-2xl">{log.project}</h2>
+              <h2 className="mt-1 font-display text-2xl">{project.name}</h2>
             </div>
             <button
               ref={closeRef}
@@ -86,7 +89,7 @@ export function BuildLogDrawer({
               Close
             </button>
           </div>
-          <p className="mt-3 text-sm leading-6 text-muted">{log.overview}</p>
+          <p className="mt-3 text-sm leading-6 text-muted">{process.overview}</p>
           <div role="tablist" className="mt-4 flex gap-6">
             {TABS.map((t) => (
               <button
@@ -108,8 +111,8 @@ export function BuildLogDrawer({
         <div role="tabpanel" className="flex-1 overflow-y-auto px-6 py-6">
           {tab === "Decisions" && (
             <ol className="space-y-6">
-              {log.decisions.map((d, i) => (
-                <li key={d.title} className="grid grid-cols-[2rem_1fr] gap-x-2">
+              {process.decisions.map((d, i) => (
+                <li key={d.id} className="grid grid-cols-[2rem_1fr] gap-x-2">
                   <span className="font-mono text-sm text-muted">
                     {String(i + 1).padStart(2, "0")}
                   </span>
@@ -117,7 +120,7 @@ export function BuildLogDrawer({
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-bold">{d.title}</h3>
                       <span className="rounded-full border-2 border-ink px-2 font-mono text-[11px]">
-                        {d.by === "Both" ? "Jordan + Claude" : d.by}
+                        {NAMES[d.by]}
                       </span>
                     </div>
                     <p className="mt-1 text-sm leading-6">{d.what}</p>
@@ -137,15 +140,15 @@ export function BuildLogDrawer({
                 Excerpts from the working sessions. Entries marked “summary”
                 are condensed; the rest are quoted as typed.
               </p>
-              {log.transcript.map((m, i) => (
+              {process.excerpts.map((m, i) => (
                 <div
                   key={i}
                   className={`rounded-xl border-2 border-ink p-4 ${
-                    m.speaker === "Jordan" ? "bg-white" : ""
+                    m.speaker === "jordan" ? "bg-white" : ""
                   }`}
                 >
                   <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                    {m.speaker}
+                    {NAMES[m.speaker]}
                     {m.kind === "summary" && " · summary"}
                   </p>
                   <p className="mt-1 text-sm leading-6">{m.text}</p>
@@ -155,11 +158,16 @@ export function BuildLogDrawer({
           )}
 
           {tab === "Files" && (
-            <ul className="space-y-4">
-              {log.files.map((f) => (
-                <li key={f.path}>
-                  <code className="font-mono text-sm font-bold">{f.path}</code>
-                  <p className="mt-1 text-sm leading-6 text-muted">{f.purpose}</p>
+            <ul className="space-y-5">
+              {architecture.components.map((part) => (
+                <li key={part.id}>
+                  <h3 className="font-bold">{part.name}</h3>
+                  <p className="mt-1 text-sm leading-6 text-muted">{part.purpose}</p>
+                  {part.paths.map((path) => (
+                    <code key={path} className="mt-1 block font-mono text-xs">
+                      {path}
+                    </code>
+                  ))}
                 </li>
               ))}
             </ul>

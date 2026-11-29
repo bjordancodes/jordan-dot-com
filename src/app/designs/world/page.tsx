@@ -1,10 +1,10 @@
 import { BuildLogDrawer } from "@/components/BuildLogDrawer";
 import { Scenery } from "./Scenery";
-import { buildLogs } from "@/content/build-logs";
+import { loadBuildLog } from "@/buildlog/load";
 import { before, experience, profile, projects } from "@/content/profile";
 import { DesignNav } from "../DesignNav";
 
-const siteLog = buildLogs["jordan-dot-com"];
+const siteLog = loadBuildLog();
 
 /** One screen-tall section of the page, labelled like a game level. */
 function Level({
