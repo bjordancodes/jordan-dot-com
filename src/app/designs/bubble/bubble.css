@@ -1,0 +1,152 @@
+/* Bubble: round everything, circular color wipes, floating bubbles. */
+.bub {
+  --ink: #2b1140;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: #fff7ec;
+  color: var(--ink);
+  font-family: var(--font-display), sans-serif;
+}
+
+.bub-c1 { --bg: #ff7ab8; }
+.bub-c2 { --bg: #ffd84d; }
+.bub-c3 { --bg: #6fd3ff; }
+.bub-c4 { --bg: #6ee7b0; }
+
+.bub-bg {
+  display: none;
+}
+
+.bub-sec {
+  position: relative;
+  min-height: 100svh;
+  padding: 22svh 1.5rem 16svh;
+  background: var(--bg);
+}
+
+.bub-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.bub h1,
+.bub h2 {
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.bub h1 { font-size: clamp(3rem, 15vw, 6.5rem); }
+.bub h1 span {
+  display: inline-block;
+  padding: 0 0.25em 0.06em;
+  margin-left: -0.1em;
+  background: #ffffff;
+  border-radius: 999px;
+}
+.bub h2 { font-size: clamp(2.4rem, 11vw, 4.5rem); }
+.bub h3 { font-weight: 700; font-size: 1.35rem; }
+
+.bub-pill {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 0.4rem 1rem;
+  background: var(--ink);
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.bub-lede { margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; max-width: 34rem; }
+.bub-meta { margin-top: 0.2rem; font-size: 0.9rem; font-weight: 500; opacity: 0.75; }
+
+.bub-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.bub-btn {
+  display: inline-block;
+  padding: 0.85rem 1.6rem;
+  background: var(--ink);
+  color: #ffffff;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 6px 0 rgb(43 17 64 / 0.25);
+}
+.bub-btn-alt { background: #ffffff; color: var(--ink); }
+
+.bub-cards { display: grid; gap: 1.25rem; margin-top: 2rem; }
+@media (min-width: 640px) { .bub-cards { grid-template-columns: 1fr 1fr; } }
+.bub-card {
+  padding: 1.75rem;
+  background: #ffffff;
+  border-radius: 2.25rem;
+  box-shadow: 0 10px 0 rgb(43 17 64 / 0.14);
+}
+.bub-card p { margin: 0.5rem 0 1.1rem; line-height: 1.5; font-size: 1.05rem; }
+.bub-role { margin-top: 1.5rem; }
+.bub-role ul { margin-top: 0.9rem; padding-left: 1.2rem; list-style: disc; font-size: 1.02rem; line-height: 1.5; }
+.bub-role li + li { margin-top: 0.4rem; }
+
+.bub-bubble {
+  position: absolute;
+  z-index: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgb(255 255 255 / 0.95) 0 7%, transparent 8%),
+    radial-gradient(
+      circle at 36% 30%,
+      color-mix(in oklab, var(--c), white 50%),
+      var(--c) 58%,
+      color-mix(in oklab, var(--c), black 10%)
+    );
+  box-shadow: inset 0 -0.6rem 1.4rem rgb(43 17 64 / 0.1);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bub { timeline-scope: --b2, --b3, --b4; }
+    .bub-sec { background: transparent; }
+    .bub-sec.bub-c2 { view-timeline-name: --b2; }
+    .bub-sec.bub-c3 { view-timeline-name: --b3; }
+    .bub-sec.bub-c4 { view-timeline-name: --b4; }
+
+    /* One fixed color layer per section; each grows as a circle from a bottom corner. */
+    .bub-bg {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg);
+    }
+    .bub-bg.bub-c2,
+    .bub-bg.bub-c4 { animation: bub-grow-left linear both; }
+    .bub-bg.bub-c3 { animation: bub-grow-right linear both; }
+    .bub-bg.bub-c2 { animation-timeline: --b2; }
+    .bub-bg.bub-c3 { animation-timeline: --b3; }
+    .bub-bg.bub-c4 { animation-timeline: --b4; }
+    .bub-bg.bub-c2,
+    .bub-bg.bub-c3,
+    .bub-bg.bub-c4 { animation-range: entry 0% entry 70%; }
+
+    .bub-bubble {
+      animation: bub-float linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes bub-grow-left {
+  from { clip-path: circle(0% at 15% 100%); }
+  to { clip-path: circle(170% at 15% 100%); }
+}
+@keyframes bub-grow-right {
+  from { clip-path: circle(0% at 85% 100%); }
+  to { clip-path: circle(170% at 85% 100%); }
+}
+@keyframes bub-float {
+  from { transform: translate3d(0, calc(var(--speed) * 1svh), 0) scale(0.85); }
+  to { transform: translate3d(0, calc(var(--speed) * -1svh), 0) scale(1.1); }
+}

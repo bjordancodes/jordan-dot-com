@@ -1,0 +1,144 @@
+/* Gem: angular shards, diagonal color wipes. */
+.gem {
+  --ink: #120a2e;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.gem-c1 { --bg: #4a1fe0; --fg: #ffffff; --btn: #ffc21a; --btn-fg: #120a2e; }
+.gem-c2 { --bg: #d10f6b; --fg: #ffffff; --btn: #ffffff; --btn-fg: #120a2e; }
+.gem-c3 { --bg: #14dcae; --fg: #120a2e; --btn: #120a2e; --btn-fg: #ffffff; }
+.gem-c4 { --bg: #ffc21a; --fg: #120a2e; --btn: #120a2e; --btn-fg: #ffffff; }
+
+.gem-bg {
+  display: none;
+}
+
+.gem-sec {
+  position: relative;
+  min-height: 100svh;
+  padding: 22svh 1.5rem 16svh;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.gem-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.gem h1,
+.gem h2 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.gem h1 { font-size: clamp(2.5rem, 12.5vw, 6rem); }
+.gem h1 span { display: block; }
+.gem h2 { font-size: clamp(2rem, 9vw, 4rem); }
+.gem h3 { font-family: var(--font-display), sans-serif; font-weight: 500; font-size: 1.15rem; }
+
+.gem-label {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.gem-lede { margin-top: 1.5rem; font-size: 1.15rem; line-height: 1.6; max-width: 34rem; }
+.gem-meta { font-family: var(--font-geist-mono), monospace; font-size: 0.8rem; margin-top: 0.25rem; }
+
+.gem-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.gem-btn {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  background: var(--btn);
+  color: var(--btn-fg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+.gem-btn-ghost { background: color-mix(in oklab, var(--fg), transparent 82%); color: var(--fg); }
+
+.gem-cards { display: grid; gap: 1rem; margin-top: 2rem; }
+@media (min-width: 640px) { .gem-cards { grid-template-columns: 1fr 1fr; } }
+.gem-card,
+.gem-role {
+  padding: 1.5rem;
+  background: color-mix(in oklab, var(--fg), transparent 86%);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+}
+.gem-card p { margin: 0.5rem 0 1rem; line-height: 1.55; font-size: 0.95rem; }
+.gem-role { margin-top: 1.5rem; }
+.gem-role ul { margin-top: 0.9rem; padding-left: 1.1rem; list-style: square; font-size: 0.95rem; line-height: 1.55; }
+.gem-role li + li { margin-top: 0.4rem; }
+
+.gem-shard {
+  position: absolute;
+  z-index: 0;
+  aspect-ratio: 1;
+  --hi: color-mix(in oklab, var(--c), white 42%);
+  --lo: color-mix(in oklab, var(--c), black 34%);
+  background: conic-gradient(
+    from var(--from) at 42% 38%,
+    var(--hi) 0 16%,
+    var(--c) 16% 44%,
+    var(--lo) 44% 66%,
+    var(--c) 66% 84%,
+    var(--hi) 84% 100%
+  );
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gem { timeline-scope: --g2, --g3, --g4; }
+    .gem-sec { background: transparent; }
+    .gem-sec.gem-c2 { view-timeline-name: --g2; }
+    .gem-sec.gem-c3 { view-timeline-name: --g3; }
+    .gem-sec.gem-c4 { view-timeline-name: --g4; }
+
+    /* One fixed color layer per section; each wipes in as its section enters. */
+    .gem-bg {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg);
+    }
+    .gem-bg.gem-c2,
+    .gem-bg.gem-c4 { animation: gem-wipe-left linear both; }
+    .gem-bg.gem-c3 { animation: gem-wipe-right linear both; }
+    .gem-bg.gem-c2 { animation-timeline: --g2; }
+    .gem-bg.gem-c3 { animation-timeline: --g3; }
+    .gem-bg.gem-c4 { animation-timeline: --g4; }
+    .gem-bg.gem-c2,
+    .gem-bg.gem-c3,
+    .gem-bg.gem-c4 { animation-range: entry 0% entry 65%; }
+
+    .gem-shard {
+      animation: gem-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes gem-wipe-left {
+  from { clip-path: polygon(0 100%, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 100%, 0 -150%, 250% 100%); }
+}
+@keyframes gem-wipe-right {
+  from { clip-path: polygon(100% 100%, 100% 100%, 100% 100%); }
+  to { clip-path: polygon(100% 100%, 100% -150%, -150% 100%); }
+}
+@keyframes gem-drift {
+  from { transform: translate3d(0, calc(var(--speed) * 1svh), 0) rotate(calc(var(--turn) * -1deg)); }
+  to { transform: translate3d(0, calc(var(--speed) * -1svh), 0) rotate(calc(var(--turn) * 1deg)); }
+}
