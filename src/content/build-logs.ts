@@ -18,8 +18,8 @@ export type FileNote = {
   purpose: string;
 };
 
+/** Everything the build-log drawer shows for one project. */
 export type BuildLog = {
-  slug: string;
   project: string;
   tool: string;
   date: string;
@@ -29,14 +29,14 @@ export type BuildLog = {
   files: FileNote[];
 };
 
+/** Build logs by project. Each game repository will add its own entry here. */
 export const buildLogs: Record<string, BuildLog> = {
   "jordan-dot-com": {
-    slug: "jordan-dot-com",
     project: "This site",
     tool: "Claude Code",
     date: "November 2026",
     overview:
-      "Session one: research what recruiters look for, pressure-test the build-log idea, then stand up the first version of the site with this drawer in it.",
+      "Session one: research what recruiters look for, stand up the site and this drawer, mock up three designs, spend too long on an animated cat, and cut it.",
     decisions: [
       {
         title: "Research before building",
@@ -47,7 +47,7 @@ export const buildLogs: Record<string, BuildLog> = {
       {
         title: "Curated log over raw transcript",
         by: "Both",
-        what: "The drawer leads with annotated decisions. The transcript sits behind a second tab.",
+        what: "The drawer leads with annotated decisions. The conversation sits behind a second tab.",
         why: "Claude pointed out a raw log won't get read. Jordan chose curated-plus-full so a reviewer can skim the judgment calls and still check them against the session.",
       },
       {
@@ -57,10 +57,28 @@ export const buildLogs: Record<string, BuildLog> = {
         why: "npm audit flagged the old version as critical. Shipping a portfolio on a vulnerable framework would undercut the point of it.",
       },
       {
+        title: "Three designs as working pages, not pictures",
+        by: "Jordan",
+        what: "Asked for three directions built as real, scrollable pages: gem shards, bubbles, and a side-scrolling landscape.",
+        why: "Scroll effects can't be judged from a screenshot. Seeing them side by side at phone size made the choice concrete.",
+      },
+      {
+        title: "Scroll effects in CSS, not JavaScript",
+        by: "Claude",
+        what: "The color wipes and parallax use CSS scroll-driven animations, with a still version for browsers that lack them and for readers who ask for reduced motion.",
+        why: "Less code to ship and maintain, and motion that makes some people ill has to be optional.",
+      },
+      {
+        title: "Cut the animated cat",
+        by: "Jordan",
+        what: "The third design became a cat climbing from the floor to a window hammock. It grew a jointed skeleton, a JavaScript director, lighting, textures and a fur filter. Jordan then cut it and went back to the landscape.",
+        why: "It was never going to look as good as it needed to, and more hours would not have changed that. The work is in the git history.",
+      },
+      {
         title: "Content lives in typed data files",
         by: "Claude",
-        what: "Profile, experience and build logs are plain TypeScript objects, separate from the components that render them.",
-        why: "Each game repo will ship its own build log in the same shape, so the drawer can render any of them without changes.",
+        what: "Profile, experience, project copy and build logs are plain TypeScript objects, separate from the pages that render them.",
+        why: "Three mockups show the same content, so it is written once. Each game repo will add a build log in the same shape.",
       },
       {
         title: "Separate repo per game",
@@ -92,37 +110,56 @@ export const buildLogs: Record<string, BuildLog> = {
       },
       {
         speaker: "Jordan",
-        kind: "summary",
-        text: "Chose a full-stack focus, the curated-plus-full drawer, and a separate repo per game. Asked Claude to pull background from LinkedIn and GitHub.",
+        kind: "verbatim",
+        text: "Are any of these designs plagiarised from another developer? Can you explain where they came from to me?",
       },
       {
         speaker: "Claude",
         kind: "summary",
-        text: "Read both profiles, upgraded the framework, and built this first version: profile content, experience, project slots and the build-log drawer.",
+        text: "Said the code was written in the session and not copied, listed the common conventions each design borrows, named the best-known earlier example of a game-style portfolio, and said it could not rule out that something similar exists.",
+      },
+      {
+        speaker: "Claude",
+        kind: "summary",
+        text: "After adding lighting and textures to the cat scene, reported that its own first version had dropped animation to about 10 frames a second, found the cause (the cat's shadow was forcing the room to repaint) and fixed it before handing over.",
+      },
+      {
+        speaker: "Jordan",
+        kind: "verbatim",
+        text: "ehh, it's not worth it. The cat idea will not ever be as pretty as I need it to be. Go back to our \"world\" version.",
       },
     ],
     files: [
       {
         path: "src/app/page.tsx",
-        purpose: "The single page: intro, projects, experience, contact.",
+        purpose: "Home, for now: the three candidate designs side by side in phone frames.",
+      },
+      {
+        path: "src/app/designs/",
+        purpose:
+          "One folder per design (gem, bubble, world). Each is a full page with its own stylesheet, plus a small switcher bar shared by all three.",
+      },
+      {
+        path: "src/app/designs/world/scenery.css",
+        purpose:
+          "The side-scroller's sky, sun, clouds and hills, all animated by scroll position in CSS.",
       },
       {
         path: "src/components/BuildLogDrawer.tsx",
         purpose:
-          "The side drawer you're reading. Three tabs, closes on Escape or backdrop click, returns focus to the button that opened it.",
+          "The side drawer you're reading. Three tabs, closes on Escape or a click outside, returns focus to the button that opened it.",
       },
       {
         path: "src/content/build-logs.ts",
-        purpose:
-          "Types and data for build logs. Every project supplies one in this shape.",
+        purpose: "Types and data for build logs. Every project supplies one in this shape.",
       },
       {
         path: "src/content/profile.ts",
-        purpose: "Name, summary, links, stack and work history.",
+        purpose: "Name, summary, links, stack, project copy and work history.",
       },
       {
         path: "src/app/globals.css",
-        purpose: "Color tokens for light and dark, wired into Tailwind.",
+        purpose: "Colors, fonts and the shared card, button and label styles.",
       },
     ],
   },

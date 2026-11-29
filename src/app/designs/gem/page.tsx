@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Unbounded } from "next/font/google";
-import { experience, profile } from "@/content/profile";
+import { experience, profile, projects } from "@/content/profile";
 import { DesignNav } from "../DesignNav";
 import "./gem.css";
 
@@ -86,21 +86,15 @@ export default function GemDesign() {
         <div className="gem-inner">
           <p className="gem-label">01 · Projects</p>
           <h2>Built in the open</h2>
-          <p className="gem-lede">
-            Small projects built with an AI coding agent. Each ships with its
-            build log: the decisions, the conversation, and what every file
-            does.
-          </p>
+          <p className="gem-lede">{projects.intro}</p>
           <div className="gem-cards">
-            <article className="gem-card">
-              <h3>This site</h3>
-              <p>Next.js, TypeScript and Tailwind. The first logged project.</p>
-              <span className="gem-btn">Open build log →</span>
-            </article>
-            <article className="gem-card">
-              <h3>First game</h3>
-              <p>In progress. Playable here, with its own repo and build log.</p>
-            </article>
+            {projects.list.map((project) => (
+              <article key={project.name} className="gem-card">
+                <h3>{project.name}</h3>
+                <p>{project.blurb}</p>
+                {project.hasBuildLog && <span className="gem-btn">Open build log →</span>}
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -134,10 +128,7 @@ export default function GemDesign() {
         <div className="gem-inner">
           <p className="gem-label">03 · Contact</p>
           <h2>Let&rsquo;s talk</h2>
-          <p className="gem-lede">
-            Looking for a senior individual contributor role, remote or in
-            Dallas–Fort Worth.
-          </p>
+          <p className="gem-lede">{profile.seeking}</p>
           <div className="gem-actions">
             <a className="gem-btn" href={profile.links.linkedin}>
               Message me on LinkedIn

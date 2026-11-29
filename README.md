@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# jordan-dot-com
 
-## Getting Started
+My portfolio site, built in the open. It will live at
+[jordanfjordbak.com](https://jordanfjordbak.com) once it's ready; right now
+it's a work in progress and isn't deployed.
 
-First, run the development server:
+I'm Jordan Fjordbak, a senior full-stack engineer in Dallas. I build this site
+with [Claude Code](https://claude.com/claude-code), and the point of it is to
+show how: every project here comes with a **build log** that lays out the
+decisions that were made, who made them and why, excerpts of the conversation,
+and what each file does.
+
+## What's here today
+
+The home page shows three candidate designs side by side in phone frames.
+Each one is a real, scrollable page with the same content:
+
+| Design | What happens when you scroll |
+| --- | --- |
+| **Gem** | Faceted shards drift past and a diagonal block of color wipes in for each section |
+| **Bubble** | Glossy bubbles float up and each section's color grows in as a circle |
+| **Side-scroller** | A game-style landscape slides sideways while the sky runs from sunrise to night |
+
+The "See how this site is being built" button opens the build log for this
+repo. It includes the part where I spent a long time on an animated cat and
+then cut it. That work is still in the git history if you're curious.
+
+## Run it
+
+You need Node 20.9 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the site locally with live reload |
+| `npm run build` | Build the production version |
+| `npm run lint` | Check the code with ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it's organised
 
-## Learn More
+```
+src/
+  app/
+    page.tsx            Home: the three designs side by side
+    layout.tsx          Fonts and page title
+    globals.css         Colors and the shared card, button and label styles
+    designs/
+      DesignNav.tsx     The list of designs and the switcher bar on each one
+      gem/              Gem design: page + stylesheet
+      bubble/           Bubble design: page + stylesheet
+      world/            Side-scroller design: page, scenery and stylesheet
+  components/
+    BuildLogDrawer.tsx  The side drawer that shows a build log
+  content/
+    profile.ts          My details, work history and project copy
+    build-logs.ts       The build log for each project
+```
 
-To learn more about Next.js, take a look at the following resources:
+Two rules keep it simple:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Words live in `src/content`.** Pages only lay them out, so all three
+  designs always say the same thing.
+- **Each design owns its look.** A design is one folder with one stylesheet,
+  so removing the two that don't win is a matter of deleting two folders.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How the scroll effects work
 
-## Deploy on Vercel
+There is no scroll JavaScript. The effects use CSS scroll-driven animations
+(`animation-timeline`), which tie an animation to how far you've scrolled
+instead of to a clock.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Motion like this makes some people feel ill, so it is optional: if your device
+is set to reduce motion, or your browser doesn't support these animations, you
+get the same page held still.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Adding a build log
+
+Add an entry to `buildLogs` in `src/content/build-logs.ts` and pass it to the
+drawer:
+
+```tsx
+<BuildLogDrawer log={buildLogs["my-project"]} />
+```
+
+Entries marked `verbatim` are quoted from the working session as typed.
+Entries marked `summary` are condensed. Nothing goes in unreviewed.
+
+## What's next
+
+1. A few small projects, each in its own repository with its own build log.
+2. Pick one of the three designs and make it the real site.
+3. Connect the domain.
+
+## Built with
+
+Next.js 16, React 19, TypeScript and Tailwind CSS 4.

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Fredoka } from "next/font/google";
-import { experience, profile } from "@/content/profile";
+import { experience, profile, projects } from "@/content/profile";
 import { DesignNav } from "../DesignNav";
 import "./bubble.css";
 
@@ -74,21 +74,15 @@ export default function BubbleDesign() {
         <div className="bub-inner">
           <p className="bub-pill">Projects</p>
           <h2>Built in the open</h2>
-          <p className="bub-lede">
-            Small projects built with an AI coding agent. Each ships with its
-            build log: the decisions, the conversation, and what every file
-            does.
-          </p>
+          <p className="bub-lede">{projects.intro}</p>
           <div className="bub-cards">
-            <article className="bub-card">
-              <h3>This site</h3>
-              <p>Next.js, TypeScript and Tailwind. The first logged project.</p>
-              <span className="bub-btn">Open build log →</span>
-            </article>
-            <article className="bub-card">
-              <h3>First game</h3>
-              <p>In progress. Playable here, with its own repo and build log.</p>
-            </article>
+            {projects.list.map((project) => (
+              <article key={project.name} className="bub-card">
+                <h3>{project.name}</h3>
+                <p>{project.blurb}</p>
+                {project.hasBuildLog && <span className="bub-btn">Open build log →</span>}
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -123,10 +117,7 @@ export default function BubbleDesign() {
         <div className="bub-inner">
           <p className="bub-pill">Contact</p>
           <h2>Say hello</h2>
-          <p className="bub-lede">
-            Looking for a senior individual contributor role, remote or in
-            Dallas–Fort Worth.
-          </p>
+          <p className="bub-lede">{profile.seeking}</p>
           <div className="bub-actions">
             <a className="bub-btn" href={profile.links.linkedin}>
               Message me on LinkedIn

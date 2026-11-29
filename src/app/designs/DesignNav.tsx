@@ -3,7 +3,7 @@ import Link from "next/link";
 export const designs = [
   { slug: "gem", name: "Gem" },
   { slug: "bubble", name: "Bubble" },
-  { slug: "cat", name: "Cat climb" },
+  { slug: "world", name: "Side-scroller" },
 ];
 
 export function DesignNav({ current }: { current: string }) {

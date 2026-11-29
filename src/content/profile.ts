@@ -6,6 +6,8 @@ export const profile = {
     "I build and run full-stack products: Node.js and TypeScript backends, React and Next.js web apps, and React Native apps.",
   summary:
     "Eight years in, most recently leading engineering at a real estate platform while still writing production code every day. I work with AI coding agents daily, and every project here shows the conversation behind the code.",
+  seeking:
+    "Looking for a senior individual contributor role, remote or in Dallas–Fort Worth.",
   links: {
     github: "https://github.com/bjordancodes",
     linkedin: "https://www.linkedin.com/in/bjordancodes/",
@@ -21,6 +23,24 @@ export const profile = {
     "Google Cloud",
     "Kubernetes",
     "Vercel",
+  ],
+};
+
+/** The "Built in the open" section. */
+export const projects = {
+  intro:
+    "Small projects built with an AI coding agent. Each one ships with its build log: the decisions, the conversation, and what every file does.",
+  list: [
+    {
+      name: "This site",
+      blurb: "Next.js, TypeScript and Tailwind. The first logged project.",
+      hasBuildLog: true,
+    },
+    {
+      name: "First game",
+      blurb: "In progress. Playable here, with its own repository and build log.",
+      hasBuildLog: false,
+    },
   ],
 };
 

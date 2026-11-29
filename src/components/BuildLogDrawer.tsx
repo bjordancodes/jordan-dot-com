@@ -6,6 +6,10 @@ import type { BuildLog } from "@/content/build-logs";
 const TABS = ["Decisions", "Conversation", "Files"] as const;
 type Tab = (typeof TABS)[number];
 
+/**
+ * A button that opens a side drawer showing how a project was built:
+ * the decisions made, excerpts of the conversation, and what each file does.
+ */
 export function BuildLogDrawer({
   log,
   label = "See how it was built",
@@ -18,6 +22,8 @@ export function BuildLogDrawer({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  // While open: Escape closes it, the page behind doesn't scroll, and focus
+  // moves into the drawer. On close, focus returns to the button that opened it.
   useEffect(() => {
     if (!open) return;
     const trigger = triggerRef.current;
@@ -41,14 +47,13 @@ export function BuildLogDrawer({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition-opacity hover:opacity-90"
+        className="btn"
       >
-        {label}
-        <span aria-hidden>→</span>
+        {label} →
       </button>
 
       <div
-        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 bg-ink/50 transition-opacity duration-300 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setOpen(false)}
@@ -60,24 +65,23 @@ export function BuildLogDrawer({
         aria-modal="true"
         aria-label={`Build log: ${log.project}`}
         inert={!open}
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-line bg-background transition-transform duration-300 ease-out ${
-          open ? "translate-x-0 shadow-2xl" : "translate-x-full"
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l-[3px] border-ink bg-paper transition-transform duration-300 ease-out ${
+          open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <header className="border-b border-line px-6 pt-5">
+        <header className="border-b-[3px] border-ink px-6 pt-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-xs uppercase tracking-wider text-muted">
                 Build log · {log.tool} · {log.date}
               </p>
-              <h2 className="mt-1 text-xl font-semibold">{log.project}</h2>
+              <h2 className="mt-1 font-display text-2xl">{log.project}</h2>
             </div>
             <button
               ref={closeRef}
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close build log"
-              className="rounded-full border border-line px-3 py-1 text-sm text-muted hover:text-foreground"
+              className="rounded-full border-2 border-ink px-3 py-1 text-sm font-medium"
             >
               Close
             </button>
@@ -91,10 +95,8 @@ export function BuildLogDrawer({
                 type="button"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`-mb-px border-b-2 pb-3 text-sm font-medium ${
-                  tab === t
-                    ? "border-accent text-foreground"
-                    : "border-transparent text-muted hover:text-foreground"
+                className={`-mb-[3px] border-b-[5px] pb-2 text-sm font-bold ${
+                  tab === t ? "border-pink" : "border-transparent text-muted"
                 }`}
               >
                 {t}
@@ -113,14 +115,14 @@ export function BuildLogDrawer({
                   </span>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold">{d.title}</h3>
-                      <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-muted">
+                      <h3 className="font-bold">{d.title}</h3>
+                      <span className="rounded-full border-2 border-ink px-2 font-mono text-[11px]">
                         {d.by === "Both" ? "Jordan + Claude" : d.by}
                       </span>
                     </div>
                     <p className="mt-1 text-sm leading-6">{d.what}</p>
                     <p className="mt-1 text-sm leading-6 text-muted">
-                      <span className="font-medium text-foreground">Why: </span>
+                      <span className="font-bold text-ink">Why: </span>
                       {d.why}
                     </p>
                   </div>
@@ -132,14 +134,14 @@ export function BuildLogDrawer({
           {tab === "Conversation" && (
             <div className="space-y-4">
               <p className="text-xs leading-5 text-muted">
-                Excerpts from the working session. Entries marked “summary” are
-                condensed; the rest are quoted as typed.
+                Excerpts from the working sessions. Entries marked “summary”
+                are condensed; the rest are quoted as typed.
               </p>
               {log.transcript.map((m, i) => (
                 <div
                   key={i}
-                  className={`rounded-xl border border-line p-4 ${
-                    m.speaker === "Jordan" ? "bg-surface" : ""
+                  className={`rounded-xl border-2 border-ink p-4 ${
+                    m.speaker === "Jordan" ? "bg-white" : ""
                   }`}
                 >
                   <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -156,7 +158,7 @@ export function BuildLogDrawer({
             <ul className="space-y-4">
               {log.files.map((f) => (
                 <li key={f.path}>
-                  <code className="font-mono text-sm text-accent">{f.path}</code>
+                  <code className="font-mono text-sm font-bold">{f.path}</code>
                   <p className="mt-1 text-sm leading-6 text-muted">{f.purpose}</p>
                 </li>
               ))}
