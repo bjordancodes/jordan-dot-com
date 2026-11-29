@@ -1,0 +1,577 @@
+/* Cat climb: a room behind the page. The page starts at the bottom and
+   scrolls upward; the cat climbs from the floor, onto the couch, onto its
+   back, and up into the hammock in the window above it. This file draws the
+   room and ties the backdrop to the scroll; CatDirector.tsx moves the cat.
+
+   Inside the scene 1em is about 1cm of a real room: the couch is 200 wide and
+   88 tall, the cat about 45 long. Positions are x from the cat's starting
+   spot and y up from the floor. */
+
+@property --cx { syntax: "<number>"; inherits: true; initial-value: -6; }
+@property --cy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --camy { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sunx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --suny { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --glow { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --ctw-light { syntax: "<color>"; inherits: true; initial-value: #fff3c4; }
+@property --ctw-amb { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --ctw-disc { syntax: "<color>"; inherits: true; initial-value: #fff36b; }
+@property --ctw-wall { syntax: "<color>"; inherits: true; initial-value: #ffd84d; }
+@property --ctw-sky-a { syntax: "<color>"; inherits: true; initial-value: #49b8ff; }
+@property --ctw-sky-b { syntax: "<color>"; inherits: true; initial-value: #c9f1ff; }
+
+.ctw {
+  --ink: #1d1436;
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
+  timeline-scope: --climb;
+}
+
+/* ---------- Scene ---------- */
+.ctw-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-size: 0.46svh;
+  background: var(--ctw-wall);
+  /* How far above the bottom of the screen the floor starts. */
+  --anchor: 26em;
+  /* The camera stays centred on the couch; only its height changes. */
+  --camx: 20;
+
+  /* ---- Light ----
+     One light source: the sun (later the moon) in the window. The scroll
+     moves it (--sunx, --suny), dims it (--glow) and colors it (--ctw-light).
+     Everything below is worked out from those, so highlights, shaded sides
+     and cast shadows all move together.
+     --lx runs from -1 (light from the left) to 1 (light from the right). */
+  --lx: calc((var(--sunx) - 38) / 61);
+  --shadow: rgb(29 20 54 / calc(0.08 + var(--glow) * 0.16));
+  /* A hard-edged shadow thrown away from the light. */
+  --cast: calc(var(--lx) * -4em) 2.6em 0 0 var(--shadow);
+  /* Lit on the side facing the light, shaded on the far side. */
+  --side-light:
+    linear-gradient(90deg, rgb(255 255 255 / max(0, var(--lx) * -0.26)), transparent 42%),
+    linear-gradient(270deg, rgb(255 255 255 / max(0, var(--lx) * 0.26)), transparent 42%),
+    linear-gradient(90deg, rgb(29 20 54 / max(0, var(--lx) * 0.2)), transparent 42%),
+    linear-gradient(270deg, rgb(29 20 54 / max(0, var(--lx) * -0.2)), transparent 42%);
+  /* Light always falls from above too: bright on top, darker underneath. */
+  --top-light: linear-gradient(rgb(255 255 255 / 0.24), transparent 26%, transparent 60%, rgb(29 20 54 / 0.16));
+
+  /* ---- Textures: generated noise, no image files ---- */
+  --tex-fabric:
+    repeating-linear-gradient(0deg, rgb(29 20 54 / 0.06) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 4px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.08 0 0 0 0 0.21 0.75 0 0 0 -0.22'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tex-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.28' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.19 0 0 0 0 0.05 1.1 0 0 0 -0.34'/%3E%3C/filter%3E%3Crect width='640' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.08 0 0 0 0 0.21 0.5 0 0 0 -0.16'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ctw-scene div,
+.ctw-scene i {
+  position: absolute;
+  display: block;
+}
+
+/* The camera drifts up a little as he climbs; he does the moving. */
+.ctw-world {
+  left: 0;
+  bottom: var(--anchor);
+  transform: translate3d(calc(50vw - var(--camx) * 1em), calc(var(--camy) * 1em), 0);
+}
+/* CatDirector.tsx writes his position (--cx, --cy), facing (--face), squash
+   and stretch (--sx, --sy) and pose numbers onto this element every frame. */
+.ctw-catpos {
+  left: 50%;
+  bottom: var(--anchor);
+  transform: translate3d(
+    calc((var(--cx) - var(--camx)) * 1em),
+    calc((var(--camy) - var(--cy)) * 1em),
+    0
+  );
+}
+.ctw-catpos .cm {
+  position: absolute;
+  left: -20em;
+  bottom: 0;
+  font-size: 1.4em;
+  transform-origin: 50% 100%;
+  scale: calc(var(--face, 1) * var(--sx, 1)) var(--sy, 1);
+}
+
+/* ---------- Room ---------- */
+.ctw-floor {
+  left: -800em;
+  bottom: -70em;
+  width: 1600em;
+  height: 70em;
+  border-top: 0.7em solid var(--ink);
+  background:
+    linear-gradient(rgb(255 255 255 / 0.12), transparent 30%, rgb(29 20 54 / 0.14)),
+    var(--tex-wood),
+    repeating-linear-gradient(90deg, #dba05f 0 39em, #b97c3f 39em 40em);
+}
+.ctw-baseboard {
+  left: -800em;
+  bottom: 0;
+  width: 1600em;
+  height: 7em;
+  border-top: 0.6em solid var(--ink);
+  background: #fffaf0;
+}
+.ctw-rug {
+  left: -110em;
+  bottom: -19em;
+  width: 260em;
+  height: 15em;
+  border: 0.7em solid var(--ink);
+  border-radius: 50%;
+  background:
+    var(--tex-fabric),
+    radial-gradient(closest-side, transparent 72%, rgb(29 20 54 / 0.16)),
+    #35c8ff;
+}
+/* Sunlight (or moonlight) through the window, lying across the floor. */
+.ctw-lightpool {
+  left: calc(-36em - var(--lx) * 46em);
+  bottom: -32em;
+  width: 112em;
+  height: 27em;
+  background:
+    linear-gradient(90deg, transparent 48.5%, rgb(29 20 54 / 0.25) 48.5% 51.5%, transparent 51.5%),
+    linear-gradient(transparent 40%, rgb(29 20 54 / 0.25) 40% 47%, transparent 47%),
+    color-mix(in srgb, var(--ctw-light) 46%, transparent);
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  opacity: var(--glow);
+  transform: skewX(calc(var(--lx) * -32deg));
+}
+/* The couch's shadow on the floor. */
+.ctw-floorshade {
+  left: calc(-86em - var(--lx) * 8em);
+  bottom: -8em;
+  width: 212em;
+  height: 13em;
+  border-radius: 50%;
+  background: var(--shadow);
+}
+/* The cat's shadow, on whatever is under him. It slides away from the light
+   and shrinks and fades as he leaves the surface. CatDirector.tsx sets
+   --cx, --gy (surface height) and --alt (how far above it he is). */
+.ctw-catshadow {
+  left: -17em;
+  bottom: -2.4em;
+  width: 34em;
+  height: 5em;
+  border-radius: 50%;
+  background: rgb(29 20 54 / 0.3);
+  /* Moved with transform only, on its own layer, so the room behind it is
+     never repainted while he moves. */
+  will-change: transform, opacity;
+  transform: translate3d(
+      calc(var(--cx, -6) * 1em - var(--lx) * (3em + var(--alt, 0) * 0.3em)),
+      calc(var(--gy, 0) * -1em),
+      0
+    )
+    scale(calc(1 - min(var(--alt, 0), 45) / 80));
+  opacity: calc((0.45 + var(--glow) * 0.55) * (1 - min(var(--alt, 0), 50) / 85));
+}
+.ctw-bowl {
+  left: 30em;
+  bottom: 0;
+  width: 21em;
+  height: 8em;
+  border: 0.7em solid var(--ink);
+  border-radius: 1em 1em 4.5em 4.5em;
+  background: var(--side-light), var(--top-light), #4f7cff;
+  box-shadow: calc(var(--lx) * -3em) 1.2em 0 0 var(--shadow);
+}
+.ctw-bowl::before {
+  content: "";
+  position: absolute;
+  left: 2em;
+  top: -3.2em;
+  width: 15.6em;
+  height: 4.6em;
+  border: 0.7em solid var(--ink);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+  background: #a8643a;
+}
+.ctw-frame {
+  left: -150em;
+  bottom: 112em;
+  width: 42em;
+  height: 32em;
+  border: 2.4em solid #fffaf0;
+  outline: 0.7em solid var(--ink);
+  box-shadow: calc(var(--lx) * -3em - 0.7em) 3.2em 0 0.7em var(--shadow);
+  background:
+    radial-gradient(circle at 70% 35%, #ffe14d 0 16%, transparent 17%),
+    linear-gradient(#ff8fc0 0 62%, #8f6bff 62% 100%);
+}
+
+/* Couch: 200 wide, seat at 45, back at 88, arms at 64. */
+.ctw-couch {
+  left: -80em;
+  bottom: 0;
+  width: 200em;
+  height: 90em;
+}
+.ctw-couch::before,
+.ctw-couch::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 8em;
+  height: 9em;
+  background: var(--ink);
+}
+.ctw-couch::before { left: 12em; }
+.ctw-couch::after { right: 12em; }
+.ctw-couch-back {
+  left: 14em;
+  bottom: 30em;
+  width: 172em;
+  height: 58em;
+  border: 0.7em solid var(--ink);
+  border-radius: 12em 12em 2em 2em;
+  background: var(--tex-fabric), var(--side-light), var(--top-light), #ff4f9a;
+  box-shadow: var(--cast);
+}
+.ctw-couch-seat {
+  left: 18em;
+  bottom: 8em;
+  width: 164em;
+  height: 37em;
+  border: 0.7em solid var(--ink);
+  border-radius: 5em;
+  background: var(--tex-fabric), var(--side-light), var(--top-light), #ff7ab8;
+}
+.ctw-couch-seat::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.35em);
+  top: 0;
+  width: 0.7em;
+  height: 62%;
+  background: var(--ink);
+}
+.ctw-couch-arm {
+  bottom: 8em;
+  width: 25em;
+  height: 56em;
+  border: 0.7em solid var(--ink);
+  border-radius: 11em 11em 3em 3em;
+  background: var(--tex-fabric), var(--side-light), var(--top-light), #e8347f;
+}
+.ctw-couch-arm-l { left: 0; }
+.ctw-couch-arm-r { right: 0; }
+.ctw-pillow {
+  bottom: 44em;
+  border: 0.7em solid var(--ink);
+  border-radius: 5em;
+  box-shadow: calc(var(--lx) * -3em) 2em 0 0 var(--shadow);
+}
+.ctw-pillow-l {
+  left: 27em;
+  width: 31em;
+  height: 28em;
+  background:
+    var(--tex-fabric),
+    var(--top-light),
+    radial-gradient(circle, #ff4f9a 0 1.7em, transparent 1.8em) 0 0 / 9em 9em,
+    #ffe14d;
+  transform: rotate(-9deg);
+}
+.ctw-pillow-r {
+  left: 152em;
+  width: 27em;
+  height: 25em;
+  background: var(--tex-fabric), var(--top-light), #35c8ff;
+  transform: rotate(11deg);
+}
+
+/* Window: centred over the couch; sill at 104, glass up to 244. */
+.ctw-window {
+  left: -46em;
+  bottom: 104em;
+  width: 132em;
+  height: 140em;
+  border: 5em solid #fffaf0;
+  outline: 0.7em solid var(--ink);
+  /* The window is the light source, so the wall around it glows. */
+  box-shadow: 0 0 46em 10em color-mix(in srgb, var(--ctw-light) calc(var(--glow) * 42%), transparent);
+  background: linear-gradient(var(--ctw-sky-a), var(--ctw-sky-b));
+  overflow: hidden;
+}
+.ctw-window::before,
+.ctw-window::after {
+  content: "";
+  position: absolute;
+  background: #fffaf0;
+}
+.ctw-window::before { left: calc(50% - 1.5em); top: 0; width: 3em; height: 100%; }
+.ctw-window::after { left: 0; top: 42%; width: 100%; height: 3em; }
+.ctw-sill {
+  left: -54em;
+  bottom: 98em;
+  width: 148em;
+  height: 6em;
+  border: 0.7em solid var(--ink);
+  border-radius: 1em;
+  background: var(--top-light), #fffaf0;
+  box-shadow: calc(var(--lx) * -2em) 3em 0 0 var(--shadow);
+}
+.ctw-stars {
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(#fff 0.6em, transparent 0.7em) 3em 5em / 21em 18em,
+    radial-gradient(#fff 0.45em, transparent 0.55em) 12em 12em / 15em 22em;
+}
+.ctw-sun {
+  left: 14em;
+  top: 10em;
+  width: 18em;
+  height: 18em;
+  border-radius: 50%;
+  background: var(--ctw-disc);
+  box-shadow: 0 0 6em 2em color-mix(in srgb, var(--ctw-disc) 45%, transparent);
+  transform: translate3d(calc(var(--sunx) * 1em), calc(var(--suny) * 1em), 0);
+}
+
+/* Hammock: a fabric sling on two straps, suction-cupped to the glass. */
+.ctw-strap {
+  bottom: 139em;
+  width: 1em;
+  height: 40em;
+  background: var(--ink);
+  transform-origin: 50% 100%;
+}
+.ctw-strap::after {
+  content: "";
+  position: absolute;
+  left: -2.6em;
+  top: -3em;
+  width: 6em;
+  height: 6em;
+  border: 0.7em solid var(--ink);
+  border-radius: 50%;
+  background: #fffaf0;
+}
+.ctw-strap-l { left: -7em; transform: rotate(9deg); }
+.ctw-strap-r { left: 47em; transform: rotate(-9deg); }
+.ctw-hammock-back {
+  left: -10em;
+  bottom: 135em;
+  width: 60em;
+  height: 10em;
+  border: 0.7em solid var(--ink);
+  border-radius: 50%;
+  background: #0f8f80;
+}
+.ctw-hammock-front {
+  left: -10em;
+  bottom: 122em;
+  width: 60em;
+  height: 18em;
+  border: 0.7em solid var(--ink);
+  border-radius: 2em 2em 30em 30em / 2em 2em 17em 17em;
+  background:
+    var(--tex-fabric),
+    var(--side-light),
+    linear-gradient(transparent 35%, rgb(29 20 54 / 0.22)),
+    repeating-linear-gradient(90deg, #19c8b0 0 7em, #ffe14d 7em 9em);
+}
+
+/* The color of the light, laid over the whole room: clear by day, warm at
+   sunset, blue and dim at night. Then a fine paper grain to take the flat
+   computer look off everything. */
+.ctw-scene .ctw-ambient,
+.ctw-scene .ctw-grain {
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.ctw-ambient { background: var(--ctw-amb); }
+.ctw-grain { background: var(--tex-grain); }
+
+.ctw-plant {
+  left: 134em;
+  bottom: 0;
+  width: 14em;
+  height: 30em;
+  font-size: 2.3em;
+}
+.ctw-plant::after {
+  content: "";
+  position: absolute;
+  left: 2em;
+  bottom: 0;
+  width: 10em;
+  height: 9em;
+  border: 0.32em solid var(--ink);
+  border-radius: 0.6em 0.6em 2.2em 2.2em;
+  background: #19b8a6;
+}
+.ctw-plant i {
+  left: 4em;
+  bottom: 8em;
+  width: 6em;
+  height: 17em;
+  border: 0.32em solid var(--ink);
+  border-radius: 100% 0;
+  background: #2fb344;
+  transform-origin: 50% 100%;
+}
+.ctw-plant i:nth-child(1) { transform: rotate(-32deg); }
+.ctw-plant i:nth-child(2) { height: 21em; }
+.ctw-plant i:nth-child(3) { transform: rotate(32deg) scaleX(-1); }
+
+/* ---------- Page content ---------- */
+/* column-reverse makes the scroller start at the bottom, so the first section
+   in the markup is the first one read. Cards pass in front of the room. */
+.ctw-scroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-timeline: --climb block;
+}
+.ctw-spacer {
+  flex: none;
+  height: 43svh;
+}
+.ctw-sec {
+  flex: none;
+  padding: 26svh 1.5rem 0;
+}
+/* The last section sits high so the sleeping cat is in the clear below it. */
+.ctw-sec:last-child {
+  padding-top: 9svh;
+}
+.ctw-inner {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.ctw h1,
+.ctw h2 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 400;
+  line-height: 0.95;
+  color: #ffffff;
+  -webkit-text-stroke: 0.12em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.07em 0.07em 0 var(--ink);
+}
+.ctw h1 { font-size: clamp(2.8rem, 14vw, 6rem); }
+.ctw h1 span { display: block; }
+.ctw h2 { font-size: clamp(2.2rem, 10vw, 4.5rem); }
+.ctw h3 { font-family: var(--font-display), sans-serif; font-size: 1.5rem; }
+
+.ctw-level,
+.ctw-hint {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 0.6rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ctw-level { margin-bottom: 0.9rem; }
+.ctw-hint { margin-top: 1.1rem; background: #ffe14d; }
+
+.ctw-card {
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.4rem;
+  background: #fffaf0;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  box-shadow: 7px 7px 0 var(--ink);
+}
+.ctw-cards { display: grid; gap: 0 1.25rem; }
+@media (min-width: 640px) { .ctw-cards { grid-template-columns: 1fr 1fr; } }
+.ctw-card p { line-height: 1.5; }
+.ctw-card h3 + p { margin: 0.4rem 0 1rem; }
+.ctw-card ul { margin-top: 0.8rem; padding-left: 1.2rem; list-style: disc; font-size: 0.97rem; line-height: 1.5; }
+.ctw-card li + li { margin-top: 0.4rem; }
+.ctw-lede { font-size: 1.08rem; }
+.ctw-meta { font-family: var(--font-geist-mono), monospace; font-size: 0.8rem; margin-bottom: 0.4rem; }
+
+.ctw-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+.ctw-btn {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  background: #ff4f9a;
+  color: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 0.8rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 700;
+}
+.ctw-btn-alt { background: #35c8ff; color: var(--ink); }
+
+/* ---------- Scroll-driven backdrop ----------
+   Only the room follows the scroll directly: the camera height, the wall
+   color and the sky. The cat is directed by CatDirector.tsx, which reads how
+   far up the page you are and sends him to the floor (below 16%), the seat,
+   the couch back (from 44%) or the hammock (from 68%; he curls up past 90%). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ctw-scene {
+      animation:
+        ctw-cam linear both,
+        ctw-wall linear both,
+        ctw-sky linear both,
+        ctw-light linear both;
+      animation-duration: auto;
+      animation-timeline: --climb;
+    }
+    .ctw-stars {
+      animation: ctw-stars linear both;
+      animation-duration: auto;
+      animation-timeline: --climb;
+    }
+  }
+}
+
+@keyframes ctw-cam {
+  0%, 26% { --camy: 0; animation-timing-function: ease-in-out; }
+  56% { --camy: 38; animation-timing-function: ease-in-out; }
+  80%, 100% { --camy: 80; }
+}
+@keyframes ctw-wall {
+  0%, 14% { --ctw-wall: #ffd84d; }
+  26%, 44% { --ctw-wall: #5fe0d2; }
+  56%, 66% { --ctw-wall: #b79bff; }
+  84%, 100% { --ctw-wall: #5b3fd6; }
+}
+@keyframes ctw-sky {
+  0%, 40% { --ctw-sky-a: #49b8ff; --ctw-sky-b: #c9f1ff; }
+  68% { --ctw-sky-a: #ff5e8a; --ctw-sky-b: #ffc04d; }
+  90%, 100% { --ctw-sky-a: #1b1464; --ctw-sky-b: #7a35c9; }
+}
+@keyframes ctw-stars {
+  0%, 74% { opacity: 0; }
+  92%, 100% { opacity: 1; }
+}
+/* The light source. The sun sits high on the left, sinks to the lower right
+   and sets; the moon then rises on the right. */
+@keyframes ctw-light {
+  0%, 40% { --sunx: 0; --suny: 0; --glow: 1; --ctw-light: #fff3c4; --ctw-amb: #ffffff; --ctw-disc: #fff36b; }
+  70% { --sunx: 58; --suny: 68; --glow: 0.8; --ctw-light: #ffb45e; --ctw-amb: #ffd9bd; --ctw-disc: #ffd84d; }
+  72% { --sunx: 60; --suny: 78; --glow: 0.35; --ctw-light: #ff9a6b; --ctw-amb: #d9b6c8; --ctw-disc: #ffb45e; }
+  73% { --sunx: 84; --suny: 78; --glow: 0.35; --ctw-light: #c9d2ff; --ctw-amb: #b3aee6; --ctw-disc: #fffaf0; }
+  92%, 100% { --sunx: 84; --suny: 0; --glow: 0.6; --ctw-light: #c9d2ff; --ctw-amb: #a09ce0; --ctw-disc: #fffaf0; }
+}
