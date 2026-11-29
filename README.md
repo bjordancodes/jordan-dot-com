@@ -60,6 +60,12 @@ src/
   content/
     profile.ts          My details, work history and project copy
     build-logs.ts       The build log for each project
+scripts/
+  buildlog/
+    capture.mjs         Saves each session's typed text to a private archive
+    capture.sh          Finds Node and runs capture.mjs from a Claude Code hook
+.buildlog/
+  config.json           Opts this repo in to capture
 ```
 
 Two rules keep it simple:
@@ -90,6 +96,28 @@ drawer:
 
 Entries marked `verbatim` are quoted from the working session as typed.
 Entries marked `summary` are condensed. Nothing goes in unreviewed.
+
+## How sessions are captured
+
+Claude Code deletes its own transcripts after 30 days, so a small script saves
+the part worth keeping as I work.
+
+- **What it keeps:** what I typed, what Claude replied, which tools ran (names
+  and counts) and which project files were edited.
+- **What it never keeps:** tool output, file contents, or anything from a
+  session outside a project that has opted in with a `.buildlog/config.json`
+  file.
+- **Where it goes:** a private archive that is never published. Build logs on
+  this site are written from that archive, then read, redacted and approved by
+  me before they are committed here.
+
+The script is [`scripts/buildlog/capture.mjs`](scripts/buildlog/capture.mjs).
+Claude Code runs it after every turn through a hook, and it can be run by hand
+to back-fill a session:
+
+```bash
+npm run buildlog:capture -- --transcript <session.jsonl> --project <name>
+```
 
 ## What's next
 

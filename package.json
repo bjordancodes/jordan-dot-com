@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "buildlog:capture": "sh scripts/buildlog/capture.sh"
   },
   "dependencies": {
     "next": "^16.4.6",
