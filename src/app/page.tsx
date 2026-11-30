@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BuildLogDrawer } from "@/components/BuildLogDrawer";
-import { buildLogs } from "@/content/build-logs";
+import { loadBuildLog } from "@/buildlog/load";
 import { profile } from "@/content/profile";
 import { designs } from "./designs/DesignNav";
 
@@ -23,7 +23,7 @@ export default function Home() {
         </p>
         <div className="mt-6">
           <BuildLogDrawer
-            log={buildLogs["jordan-dot-com"]}
+            log={loadBuildLog()}
             label="See how this site is being built"
           />
         </div>

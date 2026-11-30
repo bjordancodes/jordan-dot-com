@@ -1,0 +1,202 @@
+{
+  "writtenBy": "claude",
+  "overview": "A statically built Next.js site. Pages are server components that read plain data files and render them; the only code that runs in the browser is the build-log drawer. Scroll effects are CSS. Two scripts outside the site preserve the working record and check the build-log data.",
+  "components": [
+    {
+      "id": "home",
+      "name": "Home page",
+      "kind": "page",
+      "paths": [
+        "src/app/page.tsx"
+      ],
+      "purpose": "Shows the three candidate designs side by side in phone frames, with the build-log drawer above them.",
+      "uses": [
+        "designs",
+        "drawer",
+        "profile",
+        "buildlog-loader"
+      ]
+    },
+    {
+      "id": "designs",
+      "name": "The three designs",
+      "kind": "page",
+      "paths": [
+        "src/app/designs/gem/page.tsx",
+        "src/app/designs/bubble/page.tsx",
+        "src/app/designs/world/page.tsx",
+        "src/app/designs/DesignNav.tsx"
+      ],
+      "purpose": "One full page per design direction, plus the switcher bar they share. Each owns its own stylesheet.",
+      "uses": [
+        "profile",
+        "scroll-styles",
+        "site-styles",
+        "drawer",
+        "buildlog-loader"
+      ]
+    },
+    {
+      "id": "scroll-styles",
+      "name": "Scroll effects",
+      "kind": "style",
+      "paths": [
+        "src/app/designs/gem/gem.css",
+        "src/app/designs/bubble/bubble.css",
+        "src/app/designs/world/scenery.css",
+        "src/app/designs/world/Scenery.tsx"
+      ],
+      "purpose": "The color wipes, parallax and day-to-night sky, all driven by scroll position in CSS with a still fallback.",
+      "uses": []
+    },
+    {
+      "id": "site-styles",
+      "name": "Shared styles",
+      "kind": "style",
+      "paths": [
+        "src/app/globals.css",
+        "src/app/layout.tsx"
+      ],
+      "purpose": "Colors, fonts and the card, button and label styles used across the site.",
+      "uses": []
+    },
+    {
+      "id": "drawer",
+      "name": "Build-log drawer",
+      "kind": "component",
+      "paths": [
+        "src/components/BuildLogDrawer.tsx"
+      ],
+      "purpose": "The side drawer that shows a project's decisions, conversation excerpts and files. Closes on Escape or a click outside and returns focus to the button that opened it.",
+      "uses": [
+        "buildlog-format",
+        "site-styles"
+      ]
+    },
+    {
+      "id": "profile",
+      "name": "Profile content",
+      "kind": "content",
+      "paths": [
+        "src/content/profile.ts"
+      ],
+      "purpose": "Name, summary, links, stack, project copy and work history, written once and rendered by every design.",
+      "uses": []
+    },
+    {
+      "id": "buildlog-data",
+      "name": "Build-log data",
+      "kind": "content",
+      "paths": [
+        ".buildlog/project.json",
+        ".buildlog/process.json",
+        ".buildlog/architecture.json",
+        ".buildlog/tours.json",
+        ".buildlog/migrations.json"
+      ],
+      "purpose": "This project's own build log: what it is, how it was built, how the code fits together, guided tours and database changes.",
+      "uses": []
+    },
+    {
+      "id": "buildlog-format",
+      "name": "Build-log format",
+      "kind": "script",
+      "paths": [
+        "src/buildlog/schema.ts"
+      ],
+      "purpose": "Defines exactly what a build log may contain. Supplies the TypeScript types and checks the data files against them.",
+      "uses": []
+    },
+    {
+      "id": "buildlog-loader",
+      "name": "Build-log loader",
+      "kind": "script",
+      "paths": [
+        "src/buildlog/load.ts"
+      ],
+      "purpose": "Reads the data files and refuses to continue if any of them is invalid, so bad data fails the build.",
+      "uses": [
+        "buildlog-format",
+        "buildlog-data"
+      ]
+    },
+    {
+      "id": "buildlog-check",
+      "name": "Build-log check",
+      "kind": "script",
+      "paths": [
+        "scripts/buildlog/check.ts"
+      ],
+      "purpose": "Run from the command line. Validates the data files, then confirms against git that every commit, file and line range they mention exists.",
+      "uses": [
+        "buildlog-loader"
+      ]
+    },
+    {
+      "id": "preserve",
+      "name": "Working-record script",
+      "kind": "script",
+      "paths": [
+        "scripts/buildlog/preserve.mjs",
+        "scripts/buildlog/preserve.sh",
+        ".buildlog/config.json"
+      ],
+      "purpose": "Run by Claude Code after every turn. Keeps what was typed in a private archive that build logs are later written from.",
+      "uses": []
+    }
+  ],
+  "flows": [
+    {
+      "id": "render-a-page",
+      "title": "Rendering a page",
+      "steps": [
+        {
+          "from": "home",
+          "to": "buildlog-loader",
+          "what": "At build time the page asks for this project's build log."
+        },
+        {
+          "from": "buildlog-loader",
+          "to": "buildlog-data",
+          "what": "The loader reads the five data files."
+        },
+        {
+          "from": "buildlog-loader",
+          "to": "buildlog-format",
+          "what": "Each file is checked against the format; anything wrong stops the build."
+        },
+        {
+          "from": "home",
+          "to": "drawer",
+          "what": "The checked data is handed to the drawer, which is the only part that runs in the browser."
+        }
+      ]
+    },
+    {
+      "id": "session-to-build-log",
+      "title": "From a working session to a published build log",
+      "steps": [
+        {
+          "from": "preserve",
+          "to": "preserve",
+          "what": "After each turn, what was typed is preserved in a private archive outside this repo."
+        },
+        {
+          "from": "preserve",
+          "to": "buildlog-data",
+          "what": "Decisions and excerpts are written up from the archive by hand, then read and approved."
+        },
+        {
+          "from": "buildlog-check",
+          "to": "buildlog-data",
+          "what": "The check confirms the data is valid and that every commit, file and line it points at exists."
+        },
+        {
+          "from": "buildlog-data",
+          "to": "home",
+          "what": "Once merged, the site shows it."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "tours": [
+    {
+      "id": "how-this-site-works",
+      "title": "How this site works",
+      "summary": "Five places in the code worth understanding, suggested by Claude and ranked by how likely a reviewer is to ask about them. Not written yet.",
+      "status": "proposed",
+      "writtenBy": "claude",
+      "stops": [
+        {
+          "title": "A sky that follows the scroll bar",
+          "file": "src/app/designs/world/scenery.css",
+          "lines": [
+            79,
+            110
+          ],
+          "commit": "c452a98",
+          "why": "The whole side-scroller effect is these lines: animations tied to scroll position instead of a clock, with no JavaScript. It is the first thing a front-end reviewer will ask about."
+        },
+        {
+          "title": "One color layer per section",
+          "file": "src/app/designs/gem/gem.css",
+          "lines": [
+            99,
+            125
+          ],
+          "commit": "c452a98",
+          "why": "The color wipes work by letting an element far away in the page read another element's scroll progress. That link (timeline-scope) is the non-obvious part."
+        },
+        {
+          "title": "A drawer you can use without a mouse",
+          "file": "src/components/BuildLogDrawer.tsx",
+          "lines": [
+            28,
+            44
+          ],
+          "commit": "b5d90a6",
+          "why": "Focus moves in when it opens, Escape closes it, and focus goes back where it came from. Accessibility handling is a common interview topic and easy to get wrong."
+        },
+        {
+          "title": "Content written once",
+          "file": "src/content/profile.ts",
+          "lines": [
+            27,
+            45
+          ],
+          "commit": "c452a98",
+          "why": "Three designs render the same words from one place. A small example of separating content from presentation, and it came out of a cleanup pass that removed copy repeated three times."
+        },
+        {
+          "title": "Deciding what a person typed",
+          "file": "scripts/buildlog/preserve.mjs",
+          "lines": [
+            114,
+            131
+          ],
+          "commit": "1a0732a",
+          "why": "The script has to separate what a person typed from text the app injects into the same slot. Getting this wrong is how private or misleading text would end up in the record."
+        }
+      ]
+    }
+  ]
+}

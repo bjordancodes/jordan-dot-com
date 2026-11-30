@@ -1,0 +1,227 @@
+{
+  "writtenBy": "claude",
+  "overview": "Research what recruiters look for, stand up the site and a build-log drawer, build four designs and cut one, then start building the process that preserves how every project gets made.",
+  "practices": [
+    {
+      "title": "Research before code",
+      "how": "Before building anything, the agent researches the question and reports back with sources, saying plainly when the sources are weak."
+    },
+    {
+      "title": "Recommend, then wait",
+      "how": "For anything with real trade-offs the agent lays out options and a recommendation and does not start until I choose."
+    },
+    {
+      "title": "Show changes before making them",
+      "how": "Edits to settings, anything public, and anything hard to undo are shown to me first. Pushing, publishing and merging happen only when I say so."
+    },
+    {
+      "title": "Check the work in a real browser",
+      "how": "The agent opens the page, scrolls it, clicks through it and reads the result before telling me it works. When it can't check something, it says so."
+    },
+    {
+      "title": "Small pull requests with checks",
+      "how": "Each phase is one pull request. Lint, type check, a build and a dependency audit run before it is offered for review."
+    },
+    {
+      "title": "Say what went wrong",
+      "how": "When the agent breaks something or gets it wrong, it reports the cause and the fix instead of quietly moving on."
+    },
+    {
+      "title": "A person approves what goes public",
+      "how": "The working record of each session is preserved privately. Nothing from it is published until I have read it."
+    }
+  ],
+  "phases": [
+    {
+      "id": "research",
+      "title": "Research",
+      "summary": "What recruiters expect from a portfolio, and whether showing the AI conversation behind each project is a good idea.",
+      "commits": []
+    },
+    {
+      "id": "foundation",
+      "title": "Foundation",
+      "summary": "Upgrade the scaffold, write the real content, build the build-log drawer.",
+      "commits": [
+        "2b14dc8"
+      ]
+    },
+    {
+      "id": "designs",
+      "title": "Four designs, one cut",
+      "summary": "Gem, bubble, a side-scrolling landscape and an animated cat, each built as a working page and compared at phone size. The cat was cut.",
+      "commits": [
+        "0b5bf64",
+        "07c121b"
+      ]
+    },
+    {
+      "id": "ship",
+      "title": "Clean up and ship",
+      "summary": "Restore the landscape, make the three designs the home page, rewrite the README, update dependencies, merge.",
+      "commits": [
+        "07c121b",
+        "7f29eae",
+        "49ac4e5"
+      ]
+    },
+    {
+      "id": "protocol",
+      "title": "The build-log protocol",
+      "summary": "Preserve each session's working record as it happens, and define the format every project's build log is written in.",
+      "commits": [
+        "e4b77ce",
+        "c452a98"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "research-first",
+      "phase": "research",
+      "by": "jordan",
+      "title": "Research before building",
+      "what": "Asked for sourced research on what recruiters expect from a portfolio before any code was written.",
+      "why": "The site has one job. It was worth ten minutes to check assumptions about the audience first."
+    },
+    {
+      "id": "curated-log",
+      "phase": "research",
+      "by": "both",
+      "title": "Curated log over raw transcript",
+      "what": "The drawer leads with annotated decisions. The conversation sits behind a second tab.",
+      "why": "Claude pointed out a raw log won't get read. Jordan chose curated-plus-full so a reviewer can skim the judgment calls and still check them against the session."
+    },
+    {
+      "id": "upgrade-next",
+      "phase": "foundation",
+      "by": "claude",
+      "title": "Upgrade Next.js before anything else",
+      "what": "The scaffold was on Next 15.2.4. Moved to 16.4.6 and cleared the dependency audit before writing features.",
+      "why": "npm audit flagged the old version as critical. Shipping a portfolio on a vulnerable framework would undercut the point of it."
+    },
+    {
+      "id": "working-mockups",
+      "phase": "designs",
+      "by": "jordan",
+      "title": "Designs as working pages, not pictures",
+      "what": "Asked for three directions built as real, scrollable pages: gem shards, bubbles, and a side-scrolling landscape. A fourth followed.",
+      "why": "Scroll effects can't be judged from a screenshot. Seeing them side by side at phone size made the choice concrete."
+    },
+    {
+      "id": "css-scroll",
+      "phase": "designs",
+      "by": "claude",
+      "title": "Scroll effects in CSS, not JavaScript",
+      "what": "The color wipes and parallax use CSS scroll-driven animations, with a still version for browsers that lack them and for readers who ask for reduced motion.",
+      "why": "Less code to ship and maintain, and motion that makes some people ill has to be optional."
+    },
+    {
+      "id": "cut-the-cat",
+      "phase": "designs",
+      "by": "jordan",
+      "title": "Cut the fourth design",
+      "what": "The fourth design had a cat climb from the floor to a window hammock as the page scrolled. It grew a jointed skeleton, a JavaScript director, lighting, textures and a fur filter. Jordan cut it and kept the landscape.",
+      "why": "It was never going to look as good as it needed to, and more hours would not have changed that. The work is in the git history."
+    },
+    {
+      "id": "content-as-data",
+      "phase": "ship",
+      "by": "claude",
+      "title": "Content lives in data files",
+      "what": "Profile, experience and project copy are plain data, separate from the pages that render them.",
+      "why": "Three mockups show the same content, so it is written once."
+    },
+    {
+      "id": "repo-per-project",
+      "phase": "research",
+      "by": "jordan",
+      "title": "Separate repo per project",
+      "what": "Each toy project gets its own public repository; this site shows them.",
+      "why": "Each one stands alone with its own README, history and build log, and the work is visible on GitHub."
+    },
+    {
+      "id": "preserve-the-record",
+      "phase": "protocol",
+      "by": "both",
+      "title": "Preserve the working record",
+      "what": "The planning and decisions from every working session are preserved as they happen, in a private record. The build log on this site is written from that record and approved by me before it is published.",
+      "why": "Claude Code deletes its transcripts after 30 days, and with them the reasoning behind the code. Keeping my own copy means each decision here can be traced to what was said at the time. Of the first session's 19 MB transcript, about 90 KB was conversation worth keeping."
+    },
+    {
+      "id": "git-is-the-source",
+      "phase": "protocol",
+      "by": "both",
+      "title": "Git holds the record; the database is a copy",
+      "what": "Approved build-log data is committed to each project's own repo. A Postgres database is loaded from those files and can be rebuilt at any time.",
+      "why": "Git history doesn't expire and review happens in a pull request. Free database tiers pause and cap storage, so they are fine as a copy and risky as the only one."
+    },
+    {
+      "id": "hand-written-sql",
+      "phase": "protocol",
+      "by": "jordan",
+      "title": "Hand-written SQL migrations",
+      "what": "Jordan writes the SQL; a small script runs the files in order and records which have been applied.",
+      "why": "The migrations are part of what this site shows, and raw SQL is the skill worth showing. Learning a schema tool can happen in a later project."
+    }
+  ],
+  "excerpts": [
+    {
+      "speaker": "jordan",
+      "kind": "verbatim",
+      "decision": "research-first",
+      "text": "What is a recruiter expecting to see? Do research and report back with sources."
+    },
+    {
+      "speaker": "claude",
+      "kind": "summary",
+      "decision": "research-first",
+      "text": "Reported that the site is the container and the projects are the content; that reviewers give a short first look; that generic demo projects don't stand out; and that hiring leaders want AI use shown with the developer's role made clear. Noted that most sources were blogs and vendor posts rather than survey data."
+    },
+    {
+      "speaker": "jordan",
+      "kind": "verbatim",
+      "decision": "curated-log",
+      "text": "I'd do a few toy projects [...] and then have a drawer that opens to the side that shows the conversation we had building that widget along with a coding file breakdown. Proving I can both code with AI and communicate what is happening to human leadership."
+    },
+    {
+      "speaker": "claude",
+      "kind": "summary",
+      "decision": "curated-log",
+      "text": "Agreed with the drawer and suggested three changes: treat the game as the hook and the drawer as the product, curate the transcript instead of dumping it, and make the portfolio site itself the first logged project."
+    },
+    {
+      "speaker": "jordan",
+      "kind": "verbatim",
+      "text": "Are any of these designs plagiarised from another developer? Can you explain where they came from to me?"
+    },
+    {
+      "speaker": "claude",
+      "kind": "summary",
+      "text": "Said the code was written in the session and not copied, listed the common conventions each design borrows, named the best-known earlier example of a game-style portfolio, and said it could not rule out that something similar exists."
+    },
+    {
+      "speaker": "claude",
+      "kind": "summary",
+      "text": "After adding lighting and textures to a scene, reported that its own first version had dropped animation to about 10 frames a second, found the cause and fixed it before handing over."
+    },
+    {
+      "speaker": "jordan",
+      "kind": "verbatim",
+      "decision": "cut-the-cat",
+      "text": "ehh, it's not worth it. The cat idea will not ever be as pretty as I need it to be. Go back to our \"world\" version."
+    },
+    {
+      "speaker": "jordan",
+      "kind": "verbatim",
+      "decision": "preserve-the-record",
+      "text": "Okay, you're right. it shouldn't be the full Claude transcript. It should scan and save off directly after the code has been generated so that we have it in perpetutity."
+    },
+    {
+      "speaker": "jordan",
+      "kind": "verbatim",
+      "decision": "hand-written-sql",
+      "text": "Yes I'll write the SQL. Make an execution script and plan to explain that step in the walk through as well."
+    }
+  ]
+}
