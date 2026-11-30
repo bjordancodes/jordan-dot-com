@@ -1,6 +1,6 @@
 {
   "writtenBy": "claude",
-  "overview": "A statically built Next.js site. Pages are server components that read plain data files and render them; the only code that runs in the browser is the build-log drawer. Scroll effects are CSS. Two scripts outside the site record working sessions and check the build-log data.",
+  "overview": "A statically built Next.js site. Pages are server components that read plain data files and render them; the only code that runs in the browser is the build-log drawer. Scroll effects are CSS. Two scripts outside the site preserve the working record and check the build-log data.",
   "components": [
     {
       "id": "home",
@@ -133,15 +133,15 @@
       ]
     },
     {
-      "id": "capture",
-      "name": "Session capture",
+      "id": "preserve",
+      "name": "Working-record script",
       "kind": "script",
       "paths": [
-        "scripts/buildlog/capture.mjs",
-        "scripts/buildlog/capture.sh",
+        "scripts/buildlog/preserve.mjs",
+        "scripts/buildlog/preserve.sh",
         ".buildlog/config.json"
       ],
-      "purpose": "Run by Claude Code after every turn. Saves what was typed to a private archive that build logs are later written from.",
+      "purpose": "Run by Claude Code after every turn. Keeps what was typed in a private archive that build logs are later written from.",
       "uses": []
     }
   ],
@@ -177,12 +177,12 @@
       "title": "From a working session to a published build log",
       "steps": [
         {
-          "from": "capture",
-          "to": "capture",
-          "what": "After each turn, what was typed is saved to a private archive outside this repo."
+          "from": "preserve",
+          "to": "preserve",
+          "what": "After each turn, what was typed is preserved in a private archive outside this repo."
         },
         {
-          "from": "capture",
+          "from": "preserve",
           "to": "buildlog-data",
           "what": "Decisions and excerpts are written up from the archive by hand, then read and approved."
         },

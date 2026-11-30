@@ -22,8 +22,8 @@ Each one is a real, scrollable page with the same content:
 | **Side-scroller** | A game-style landscape slides sideways while the sky runs from sunrise to night |
 
 The "See how this site is being built" button opens the build log for this
-repo. It includes the part where I spent a long time on an animated cat and
-then cut it. That work is still in the git history if you're curious.
+repo. Four designs were built and one was cut; the fourth is still in the git
+history.
 
 ## Run it
 
@@ -65,11 +65,11 @@ src/
     profile.ts          My details, work history and project copy
 scripts/
   buildlog/
-    capture.mjs         Saves each session's typed text to a private archive
-    capture.sh          Finds Node and runs capture.mjs from a Claude Code hook
+    preserve.mjs        Keeps each session's typed text in a private archive
+    preserve.sh         Finds Node and runs preserve.mjs from a Claude Code hook
     check.ts            Validates the build log against the format and git
 .buildlog/
-  config.json           Opts this repo in to capture
+  config.json           Opts this repo in to having its sessions preserved
   *.json                This project's own build log
 ```
 
@@ -122,10 +122,11 @@ commit, file and line range they mention exists:
 npm run buildlog:check
 ```
 
-## How sessions are captured
+## How the working record is preserved
 
-Claude Code deletes its own transcripts after 30 days, so a small script saves
-the part worth keeping as I work.
+Claude Code deletes its transcripts after 30 days, and with them the reasoning
+behind the code. A small script keeps the part worth keeping as I work, so
+every decision in a build log can be traced to what was said at the time.
 
 - **What it keeps:** what I typed, what Claude replied, which tools ran (names
   and counts) and which project files were edited.
@@ -136,12 +137,12 @@ the part worth keeping as I work.
   this site are written from that archive, then read, redacted and approved by
   me before they are committed here.
 
-The script is [`scripts/buildlog/capture.mjs`](scripts/buildlog/capture.mjs).
+The script is [`scripts/buildlog/preserve.mjs`](scripts/buildlog/preserve.mjs).
 Claude Code runs it after every turn through a hook, and it can be run by hand
 to back-fill a session:
 
 ```bash
-npm run buildlog:capture -- --transcript <session.jsonl> --project <name>
+npm run buildlog:preserve -- --transcript <session.jsonl> --project <name>
 ```
 
 ## What's next

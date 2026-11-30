@@ -1,6 +1,6 @@
 {
   "writtenBy": "claude",
-  "overview": "Research what recruiters look for, stand up the site and a build-log drawer, mock up three designs, spend too long on an animated cat and cut it, then start building the process that records how every project gets made.",
+  "overview": "Research what recruiters look for, stand up the site and a build-log drawer, build four designs and cut one, then start building the process that preserves how every project gets made.",
   "practices": [
     {
       "title": "Research before code",
@@ -28,7 +28,7 @@
     },
     {
       "title": "A person approves what goes public",
-      "how": "Sessions are captured privately. Nothing from them is published until I have read it."
+      "how": "The working record of each session is preserved privately. Nothing from it is published until I have read it."
     }
   ],
   "phases": [
@@ -48,16 +48,8 @@
     },
     {
       "id": "designs",
-      "title": "Three designs",
-      "summary": "Gem, bubble and a side-scrolling landscape, built as working pages and compared at phone size.",
-      "commits": [
-        "0b5bf64"
-      ]
-    },
-    {
-      "id": "cat",
-      "title": "The cat",
-      "summary": "The third design became an animated cat. It grew a skeleton, a director, lighting and fur, and was then cut.",
+      "title": "Four designs, one cut",
+      "summary": "Gem, bubble, a side-scrolling landscape and an animated cat, each built as a working page and compared at phone size. The cat was cut.",
       "commits": [
         "0b5bf64",
         "07c121b"
@@ -76,7 +68,7 @@
     {
       "id": "protocol",
       "title": "The build-log protocol",
-      "summary": "Capture sessions privately as they happen, and define the format every project's build log is written in.",
+      "summary": "Preserve each session's working record as it happens, and define the format every project's build log is written in.",
       "commits": [
         "e4b77ce",
         "c452a98"
@@ -112,8 +104,8 @@
       "id": "working-mockups",
       "phase": "designs",
       "by": "jordan",
-      "title": "Three designs as working pages, not pictures",
-      "what": "Asked for three directions built as real, scrollable pages: gem shards, bubbles, and a side-scrolling landscape.",
+      "title": "Designs as working pages, not pictures",
+      "what": "Asked for three directions built as real, scrollable pages: gem shards, bubbles, and a side-scrolling landscape. A fourth followed.",
       "why": "Scroll effects can't be judged from a screenshot. Seeing them side by side at phone size made the choice concrete."
     },
     {
@@ -126,10 +118,10 @@
     },
     {
       "id": "cut-the-cat",
-      "phase": "cat",
+      "phase": "designs",
       "by": "jordan",
-      "title": "Cut the animated cat",
-      "what": "The third design became a cat climbing from the floor to a window hammock. It grew a jointed skeleton, a JavaScript director, lighting, textures and a fur filter. Jordan then cut it and went back to the landscape.",
+      "title": "Cut the fourth design",
+      "what": "The fourth design had a cat climb from the floor to a window hammock as the page scrolled. It grew a jointed skeleton, a JavaScript director, lighting, textures and a fur filter. Jordan cut it and kept the landscape.",
       "why": "It was never going to look as good as it needed to, and more hours would not have changed that. The work is in the git history."
     },
     {
@@ -149,12 +141,12 @@
       "why": "Each one stands alone with its own README, history and build log, and the work is visible on GitHub."
     },
     {
-      "id": "no-raw-transcripts",
+      "id": "preserve-the-record",
       "phase": "protocol",
       "by": "both",
-      "title": "Never publish the raw transcript",
-      "what": "Sessions are captured to a private archive that keeps only what each of us typed. Build logs are written from it and approved before they are committed.",
-      "why": "The first session's transcript was 19 MB, almost all of it tool output, including other people's names and private remarks. Only about 90 KB of it was conversation."
+      "title": "Preserve the working record",
+      "what": "The planning and decisions from every working session are preserved as they happen, in a private record. The build log on this site is written from that record and approved by me before it is published.",
+      "why": "Claude Code deletes its transcripts after 30 days, and with them the reasoning behind the code. Keeping my own copy means each decision here can be traced to what was said at the time. Of the first session's 19 MB transcript, about 90 KB was conversation worth keeping."
     },
     {
       "id": "git-is-the-source",
@@ -211,8 +203,7 @@
     {
       "speaker": "claude",
       "kind": "summary",
-      "decision": "cut-the-cat",
-      "text": "After adding lighting and textures to the cat scene, reported that its own first version had dropped animation to about 10 frames a second, found the cause (the cat's shadow was forcing the room to repaint) and fixed it before handing over."
+      "text": "After adding lighting and textures to a scene, reported that its own first version had dropped animation to about 10 frames a second, found the cause and fixed it before handing over."
     },
     {
       "speaker": "jordan",
@@ -223,7 +214,7 @@
     {
       "speaker": "jordan",
       "kind": "verbatim",
-      "decision": "no-raw-transcripts",
+      "decision": "preserve-the-record",
       "text": "Okay, you're right. it shouldn't be the full Claude transcript. It should scan and save off directly after the code has been generated so that we have it in perpetutity."
     },
     {

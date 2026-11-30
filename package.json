@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "buildlog:capture": "sh scripts/buildlog/capture.sh",
-    "buildlog:check": "node scripts/buildlog/check.ts"
+    "buildlog:check": "node scripts/buildlog/check.ts",
+    "buildlog:preserve": "sh scripts/buildlog/preserve.sh"
   },
   "dependencies": {
     "next": "^16.4.6",

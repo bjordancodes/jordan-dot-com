@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Build-log capture.
+ * Preserve the working record.
  *
- * Saves what was typed in a Claude Code session (my messages and Claude's
- * replies) to a private archive, so there is a permanent record to write
- * build logs from. Claude Code deletes its own transcripts after 30 days.
+ * Claude Code deletes its transcripts after 30 days, and with them the
+ * reasoning behind the code. This keeps a permanent copy of what was said in
+ * a session (my messages and Claude's replies) in a private archive, so each
+ * decision in a published build log can be traced to what was said at the time.
  *
  * What it keeps: the text each of us wrote, which tools ran (names and
  * counts only) and which project files were edited.
@@ -16,9 +17,10 @@
  *      ends (SessionEnd), Claude Code passes it the transcript location.
  *      It only acts inside a project that has a .buildlog/config.json file.
  *   2. By hand, to back-fill a session:
- *        node scripts/buildlog/capture.mjs --transcript <file> --project <name>
+ *        node scripts/buildlog/preserve.mjs --transcript <file> --project <name>
  *
- * The archive is unreviewed and private. Nothing here publishes anything.
+ * The archive is unreviewed and private. Nothing here publishes anything;
+ * build logs are written from it and approved before they are committed.
  * It must never break a session, so every failure is logged and swallowed.
  */
 
@@ -67,7 +69,7 @@ function scrub(text) {
 function log(message) {
   try {
     mkdirSync(ARCHIVE, { recursive: true });
-    appendFileSync(join(ARCHIVE, "capture.log"), `${new Date().toISOString()} ${message}\n`);
+    appendFileSync(join(ARCHIVE, "preserve.log"), `${new Date().toISOString()} ${message}\n`);
   } catch {
     // Nowhere left to report to.
   }
@@ -83,13 +85,13 @@ function findProject(start) {
     const marker = join(dir, MARKER);
     if (existsSync(marker)) {
       const config = JSON.parse(readFileSync(marker, "utf8"));
-      return config.capture === false ? null : { root: dir, name: config.project ?? basename(dir) };
+      return config.preserve === false ? null : { root: dir, name: config.project ?? basename(dir) };
     }
     if (dir === dirname(dir)) return null;
   }
 }
 
-/** Read only what has been added to the transcript since the last capture. */
+/** Read only what has been added to the transcript since the last run. */
 function readNewLines(transcriptPath, statePath) {
   const offset = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")).offset : 0;
   const size = statSync(transcriptPath).size;
@@ -195,14 +197,14 @@ function distill(lines, projectRoot) {
   return entries;
 }
 
-/** Take a lock so two captures can't interleave; steal it if it looks abandoned. */
+/** Take a lock so two runs can't interleave; steal it if it looks abandoned. */
 function withLock(run) {
   const lock = join(ARCHIVE, ".state", "lock");
   mkdirSync(dirname(lock), { recursive: true });
   try {
     mkdirSync(lock);
   } catch {
-    if (Date.now() - statSync(lock).mtimeMs < 60_000) return log("skipped: another capture is running");
+    if (Date.now() - statSync(lock).mtimeMs < 60_000) return log("skipped: another run is in progress");
   }
   try {
     run();
@@ -215,7 +217,7 @@ function withLock(run) {
   }
 }
 
-function capture({ transcriptPath, sessionId, project, push }) {
+function preserve({ transcriptPath, sessionId, project, push }) {
   withLock(() => {
     const statePath = join(ARCHIVE, ".state", `${sessionId}.json`);
     const { lines, nextOffset } = readNewLines(transcriptPath, statePath);
@@ -240,7 +242,7 @@ function capture({ transcriptPath, sessionId, project, push }) {
         entries.map((e) => JSON.stringify({ session: sessionId, commit, branch, ...e })).join("\n") + "\n",
       );
       writeFileSync(
-        join(ARCHIVE, "last-capture.json"),
+        join(ARCHIVE, "last-preserved.json"),
         JSON.stringify({ at: new Date().toISOString(), project: project.name, session: sessionId, entries: entries.length }, null, 2) + "\n",
       );
     }
@@ -249,11 +251,11 @@ function capture({ transcriptPath, sessionId, project, push }) {
     if (existsSync(join(ARCHIVE, ".git"))) {
       if (entries.length) {
         git(ARCHIVE, "add", "-A");
-        git(ARCHIVE, "commit", "-q", "-m", `capture ${project.name} ${sessionId.slice(0, 8)} +${entries.length}`);
+        git(ARCHIVE, "commit", "-q", "-m", `preserve ${project.name} ${sessionId.slice(0, 8)} +${entries.length}`);
       }
       if (push) git(ARCHIVE, "push", "-q");
     }
-    if (entries.length) log(`captured ${entries.length} entries for ${project.name}`);
+    if (entries.length) log(`preserved ${entries.length} entries for ${project.name}`);
   });
 }
 
@@ -271,7 +273,7 @@ function main() {
   // By hand: back-fill one transcript into a named project.
   if (args.transcript) {
     const repo = args.repo ? resolve(args.repo) : null;
-    return capture({
+    return preserve({
       transcriptPath: resolve(args.transcript),
       sessionId: basename(args.transcript, ".jsonl"),
       project: { name: args.project ?? (repo ? basename(repo) : "unsorted"), root: repo },
@@ -284,7 +286,7 @@ function main() {
   if (!input.transcript_path || !input.session_id) return;
   const project = findProject(input.cwd ?? process.cwd());
   if (!project) return; // Not an opted-in project: do nothing.
-  capture({
+  preserve({
     transcriptPath: input.transcript_path,
     sessionId: input.session_id,
     project,
