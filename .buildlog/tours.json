@@ -49,13 +49,13 @@
         },
         {
           "title": "Deciding what a person typed",
-          "file": "scripts/buildlog/capture.mjs",
+          "file": "scripts/buildlog/preserve.mjs",
           "lines": [
-            112,
-            129
+            114,
+            131
           ],
-          "commit": "c452a98",
-          "why": "The capture script has to separate what a person typed from text the app injects into the same slot. Getting this wrong is how private or misleading text would end up in the archive."
+          "commit": "1a0732a",
+          "why": "The script has to separate what a person typed from text the app injects into the same slot. Getting this wrong is how private or misleading text would end up in the record."
         }
       ]
     }
