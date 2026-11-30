@@ -34,7 +34,7 @@ const slice = (text: string, [first, last]: [number, number]) => text.split("\n"
 
 let log;
 try {
-  log = loadBuildLog(join(root, ".buildlog"));
+  log = loadBuildLog();
 } catch (error) {
   console.error((error as Error).message);
   process.exit(1);

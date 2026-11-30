@@ -31,10 +31,10 @@
           "title": "A drawer you can use without a mouse",
           "file": "src/components/BuildLogDrawer.tsx",
           "lines": [
-            25,
-            41
+            28,
+            44
           ],
-          "commit": "c452a98",
+          "commit": "b5d90a6",
           "why": "Focus moves in when it opens, Escape closes it, and focus goes back where it came from. Accessibility handling is a common interview topic and easy to get wrong."
         },
         {

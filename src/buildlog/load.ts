@@ -4,15 +4,17 @@ import { z } from "zod";
 import { type BuildLog, FILES, findProblems } from "./schema.ts";
 
 /**
- * Reads a project's `.buildlog/` folder and returns it only if every file
+ * Reads this project's `.buildlog/` folder and returns it only if every file
  * matches the format. Anything wrong throws, naming the file and the field,
  * so bad data fails the build instead of reaching a page.
  */
-export function loadBuildLog(dir = join(process.cwd(), ".buildlog")): BuildLog {
+export function loadBuildLog(): BuildLog {
   const read = <S extends z.ZodType>(file: string, schema: S): z.infer<S> => {
     let json: unknown;
     try {
-      json = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      // Spelling out the folder here keeps the bundler from packaging the
+      // whole project just in case this reads from somewhere else.
+      json = JSON.parse(readFileSync(join(process.cwd(), ".buildlog", file), "utf8"));
     } catch (error) {
       throw new Error(`.buildlog/${file} could not be read: ${(error as Error).message}`);
     }
